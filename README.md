@@ -34,6 +34,8 @@ candela run requests/login.yaml
 candela browse requests/
 ```
 
+Selecting a request runs it and returns you to the selector — press `Escape` or `Ctrl+C` to exit.
+
 ### With a custom .env file
 
 ```bash
@@ -57,6 +59,31 @@ query:
 ```
 
 Variables use `${VAR_NAME}` syntax and are resolved from the shell environment or a `.env` file.
+
+## Base config
+
+Place a `candela.yaml` file in your working directory to define shared defaults for all requests:
+
+```yaml
+base_url: ${API_HOST}
+headers:
+  Authorization: Bearer ${TOKEN}
+  Content-Type: application/json
+```
+
+**`base_url`** is automatically prepended to any request URL that starts with `/`:
+
+```yaml
+# request.yaml
+method: GET
+url: /users      # resolves to ${API_HOST}/users
+```
+
+Absolute URLs (`http://` or `https://`) in a request file bypass `base_url` entirely.
+
+**`headers`** defined in `candela.yaml` are merged into every request. If the same header is defined in both the config and the request file, the request file wins.
+
+Both fields support `${VAR_NAME}` interpolation. The config file is optional — if it doesn't exist, behavior is unchanged.
 
 ## File uploads
 
