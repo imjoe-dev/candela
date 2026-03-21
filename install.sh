@@ -44,8 +44,14 @@ trap 'rm -rf "$TMP"' EXIT
 curl -fsSL "$URL" -o "${TMP}/${ARCHIVE}"
 tar -xzf "${TMP}/${ARCHIVE}" -C "$TMP"
 
-install -d "$INSTALL_DIR"
-install -m 755 "${TMP}/${BIN}" "${INSTALL_DIR}/${BIN}"
+if [ -w "$INSTALL_DIR" ]; then
+  install -d "$INSTALL_DIR"
+  install -m 755 "${TMP}/${BIN}" "${INSTALL_DIR}/${BIN}"
+else
+  echo "Permission required to install to ${INSTALL_DIR} (sudo)."
+  sudo install -d "$INSTALL_DIR"
+  sudo install -m 755 "${TMP}/${BIN}" "${INSTALL_DIR}/${BIN}"
+fi
 
 echo "candela ${VERSION} installed to ${INSTALL_DIR}/${BIN}"
 echo "Run 'candela --help' to get started."
