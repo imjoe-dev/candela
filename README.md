@@ -4,6 +4,8 @@
 
 Run HTTP requests defined in YAML files from your terminal.
 
+Built by [Joe Lopez Ariza](https://imjoe.dev).
+
 ## Installation
 
 ```bash
