@@ -4,8 +4,10 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"strings"
 	"time"
 
+	"github.com/charmbracelet/lipgloss"
 	"github.com/spf13/cobra"
 
 	"github.com/imjoe-dev/candela/internal/browser"
@@ -23,61 +25,65 @@ var browseCmd = &cobra.Command{
 	Short: "Browse a folder of requests and run one interactively",
 	Args:  cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		// 1. Load collection from directory.
+		// 1. Load collection from directory once.
 		col, err := loader.LoadCollection(args[0])
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "error: %s\n", err)
 			os.Exit(1)
 		}
 
-		// 2. Ensure at least one entry exists.
 		if len(col.Entries) == 0 {
 			fmt.Fprintf(os.Stderr, "error: no .yaml or .yml request files found in %s\n", args[0])
 			os.Exit(1)
 		}
 
-		// 3. Present interactive TUI.
-		entry, err := browser.Select(col)
-		if err != nil {
-			if errors.Is(err, browser.ErrCancelled) {
-				os.Exit(0)
-			}
-			fmt.Fprintf(os.Stderr, "error: %s\n", err)
-			os.Exit(1)
-		}
-
-		// 4. Check for parse error on selected entry.
-		if entry.ParseError != nil {
-			fmt.Fprintf(os.Stderr, "error: %s\n", entry.ParseError)
-			os.Exit(1)
-		}
-
-		// 5. Load environment.
+		// 2. Load environment once.
 		environment, err := env.Load(envFile)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "error: %s\n", err)
 			os.Exit(1)
 		}
 
-		// 6. Interpolate variables into request.
-		resolved, err := interpolate.ApplyToRequest(entry.Request, environment)
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "error: %s\n", err)
-			os.Exit(1)
-		}
-
-		// 7. Execute the request.
+		// 3. Session loop — exits only on Escape / Ctrl+C.
 		version := cmd.Root().Version
-		resp, err := runner.Run(resolved, version, 30*time.Second)
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "error: %s\n", err)
-			os.Exit(1)
+		for {
+			entry, err := browser.Select(col)
+			if err != nil {
+				if errors.Is(err, browser.ErrCancelled) {
+					break
+				}
+				fmt.Fprintf(os.Stderr, "error: %s\n", err)
+				continue
+			}
+
+			if entry.ParseError != nil {
+				fmt.Fprintf(os.Stderr, "error: %s\n", entry.ParseError)
+				continue
+			}
+
+			resolved, err := interpolate.ApplyToRequest(entry.Request, environment)
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "error: %s\n", err)
+				continue
+			}
+
+			resp, err := runner.Run(resolved, version, 30*time.Second)
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "error: %s\n", err)
+				continue
+			}
+
+			output.Print(os.Stdout, resp, browseOpts)
+			printSeparator()
 		}
 
-		// 8. Print response.
-		output.Print(os.Stdout, resp, browseOpts)
 		return nil
 	},
+}
+
+func printSeparator() {
+	rule := lipgloss.NewStyle().Foreground(lipgloss.Color("240")).Render(strings.Repeat("─", 40))
+	fmt.Println(rule)
 }
 
 func init() {
