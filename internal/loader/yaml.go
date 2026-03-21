@@ -57,6 +57,13 @@ func LoadFile(path string) (*types.RequestFile, error) {
 		fmt.Fprintf(os.Stderr, "warning: %s: body is ignored for %s requests\n", path, req.Method)
 	}
 
+	// files + string body is an unsupported combination
+	if len(req.Files) > 0 {
+		if _, isString := req.Body.(string); isString {
+			return nil, fmt.Errorf("%s: 'files' and a string 'body' cannot be used together; use a map 'body' for additional form fields", path)
+		}
+	}
+
 	return &req, nil
 }
 

@@ -36,6 +36,7 @@ type RequestFile struct {
 	Headers map[string]string `yaml:"headers,omitempty"`
 	Body    any               `yaml:"body,omitempty"`
 	Query   map[string]string `yaml:"query,omitempty"`
+	Files   map[string]string `yaml:"files,omitempty"` // field name → file path; triggers multipart/form-data
 }
 
 // Environment holds resolved key-value pairs used for ${VAR} interpolation.

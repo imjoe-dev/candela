@@ -80,6 +80,13 @@ func ApplyToRequest(req *types.RequestFile, env types.Environment) (*types.Reque
 		resolved.Body = req.Body
 	}
 
+	if req.Files != nil {
+		resolved.Files = make(map[string]string, len(req.Files))
+		for k, v := range req.Files {
+			resolved.Files[k] = interpolate(v)
+		}
+	}
+
 	if len(allMissing) > 0 {
 		// Deduplicate
 		seen := make(map[string]bool)
