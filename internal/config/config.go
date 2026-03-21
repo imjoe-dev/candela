@@ -4,14 +4,12 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/imjoe-dev/candela/internal/types"
 	"gopkg.in/yaml.v3"
 )
-
-// Filename is the name of the base config file looked up in the working directory.
-const Filename = "candela.yaml"
 
 // Config holds the parsed contents of candela.yaml.
 // All fields are optional — a zero-value Config has no effect on requests.
@@ -25,12 +23,16 @@ func (c *Config) IsEmpty() bool {
 	return c.BaseURL == "" && len(c.Headers) == 0
 }
 
-// Load reads candela.yaml from the current working directory.
-// If the file does not exist, a zero-value Config is returned with no error.
+// Load reads candela.yaml or candela.yml from the current working directory.
+// If neither file exists, a zero-value Config is returned with no error.
 // If the file is empty or contains only comments, a zero-value Config is
 // returned with no error. Any other read or parse error is returned.
 func Load() (*Config, error) {
-	return load(Filename)
+	matches, err := filepath.Glob("candela.y*ml")
+	if err != nil || len(matches) == 0 {
+		return &Config{}, nil
+	}
+	return load(matches[0])
 }
 
 // load is the internal implementation, accepting an explicit path for testability.
