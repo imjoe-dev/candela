@@ -43,6 +43,11 @@ func LoadCollection(dir string) (*types.Collection, error) {
 			return nil
 		}
 
+		base := filepath.Base(path)
+		if base == "candela.yml" || base == "candela.yaml" {
+			return nil
+		}
+
 		relPath, relErr := filepath.Rel(absDir, path)
 		if relErr != nil {
 			relPath = path
