@@ -6,13 +6,17 @@ Run HTTP requests defined in YAML files from your terminal.
 
 ## Installation
 
-Download the latest binary for macOS from the [releases page](https://github.com/imjoe-dev/candela/releases).
+```bash
+curl -fsSL https://raw.githubusercontent.com/imjoe-dev/candela/main/install.sh | sh
+```
+
+This installs the latest release to `/usr/local/bin`. To install elsewhere:
 
 ```bash
-# Extract and move to PATH
-tar -xzf candela_*_darwin_arm64.tar.gz
-mv candela /usr/local/bin/
+CANDELA_INSTALL_DIR=~/.local/bin curl -fsSL https://raw.githubusercontent.com/imjoe-dev/candela/main/install.sh | sh
 ```
+
+Or download a binary directly from the [releases page](https://github.com/imjoe-dev/candela/releases).
 
 ## Usage
 
