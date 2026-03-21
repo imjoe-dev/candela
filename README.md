@@ -52,6 +52,35 @@ query:
 
 Variables use `${VAR_NAME}` syntax and are resolved from the shell environment or a `.env` file.
 
+## File uploads
+
+Use the `files` field to send `multipart/form-data` requests. Each entry maps a form field name to a local file path.
+
+```yaml
+name: Upload document
+method: POST
+url: ${BASE_URL}/uploads
+headers:
+  Authorization: Bearer ${TOKEN}
+files:
+  attachment: ./report.pdf
+```
+
+Mix file fields with text form fields using `body` (must be a map, not a string):
+
+```yaml
+name: Upload with metadata
+method: POST
+url: ${BASE_URL}/uploads
+files:
+  photo: ${ASSETS_DIR}/avatar.jpg
+body:
+  description: Profile picture
+  user_id: "42"
+```
+
+MIME type is detected automatically from the file extension. File paths support `${VAR_NAME}` interpolation.
+
 ## Flags
 
 | Flag | Description |
