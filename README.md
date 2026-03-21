@@ -1,0 +1,63 @@
+# candela
+
+> **⚠️ Experiment:** This project was built as a demonstration of the [Spec-Driven Development (SDD)](https://github.com/imjoe-dev/candela/tree/main/specs) workflow using Claude Code skills (`/spec` → `/research` → `/plan` → `/task` → `/implement`). The entire codebase — from specification to implementation — was generated through structured AI-assisted development. Use with that context in mind.
+
+Run HTTP requests defined in YAML files from your terminal.
+
+## Installation
+
+Download the latest binary for macOS from the [releases page](https://github.com/imjoe-dev/candela/releases).
+
+```bash
+# Extract and move to PATH
+tar -xzf candela_*_darwin_arm64.tar.gz
+mv candela /usr/local/bin/
+```
+
+## Usage
+
+### Run a single request
+
+```bash
+candela run requests/login.yaml
+```
+
+### Browse a folder interactively
+
+```bash
+candela browse requests/
+```
+
+### With a custom .env file
+
+```bash
+candela run requests/create-user.yaml --env .env.staging
+```
+
+## Request file format
+
+```yaml
+name: Create user
+method: POST
+url: ${BASE_URL}/users
+headers:
+  Authorization: Bearer ${TOKEN}
+  Content-Type: application/json
+body:
+  name: Jane Doe
+  email: jane@example.com
+query:
+  dry_run: "true"
+```
+
+Variables use `${VAR_NAME}` syntax and are resolved from the shell environment or a `.env` file.
+
+## Flags
+
+| Flag | Description |
+|------|-------------|
+| `--env <file>` | Path to a .env file (default: `.env` in working directory) |
+| `--raw` | Disable JSON pretty-printing |
+| `--only-body` | Print only the response body |
+| `--only-status` | Print only the HTTP status code |
+| `--silent` | Suppress all output |
