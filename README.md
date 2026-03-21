@@ -7,13 +7,13 @@ Run HTTP requests defined in YAML files from your terminal.
 ## Installation
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/imjoe-dev/candela/main/install.sh | sh
+curl -fsSL https://candela.imjoe.dev/install.sh | sh
 ```
 
 This installs the latest release to `/usr/local/bin`. To install elsewhere:
 
 ```bash
-CANDELA_INSTALL_DIR=~/.local/bin curl -fsSL https://raw.githubusercontent.com/imjoe-dev/candela/main/install.sh | sh
+CANDELA_INSTALL_DIR=~/.local/bin curl -fsSL https://candela.imjoe.dev/install.sh | sh
 ```
 
 Or download a binary directly from the [releases page](https://github.com/imjoe-dev/candela/releases).
