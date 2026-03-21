@@ -5,6 +5,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/imjoe-dev/candela/internal/config"
 	"github.com/imjoe-dev/candela/internal/env"
 	"github.com/imjoe-dev/candela/internal/interpolate"
 	"github.com/imjoe-dev/candela/internal/loader"
@@ -32,21 +33,29 @@ var runCmd = &cobra.Command{
 			os.Exit(1)
 		}
 
-		// 3. Interpolate ${VAR} references
+		// 3. Load base config and merge defaults into request.
+		cfg, err := config.Load()
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "error: %s\n", err)
+			os.Exit(1)
+		}
+		req = config.MergeIntoRequest(cfg, req)
+
+		// 4. Interpolate ${VAR} references
 		resolved, err := interpolate.ApplyToRequest(req, environ)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "error: %s\n", err)
 			os.Exit(1)
 		}
 
-		// 4. Execute the HTTP request
+		// 5. Execute the HTTP request
 		resp, err := runner.Run(resolved, version, 30*time.Second)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "error: %s\n", err)
 			os.Exit(1)
 		}
 
-		// 5. Print the response
+		// 6. Print the response
 		raw, _ := cmd.Flags().GetBool("raw")
 		onlyBody, _ := cmd.Flags().GetBool("only-body")
 		onlyStatus, _ := cmd.Flags().GetBool("only-status")

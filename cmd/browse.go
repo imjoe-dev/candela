@@ -11,6 +11,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/imjoe-dev/candela/internal/browser"
+	"github.com/imjoe-dev/candela/internal/config"
 	"github.com/imjoe-dev/candela/internal/env"
 	"github.com/imjoe-dev/candela/internal/interpolate"
 	"github.com/imjoe-dev/candela/internal/loader"
@@ -44,7 +45,14 @@ var browseCmd = &cobra.Command{
 			os.Exit(1)
 		}
 
-		// 3. Session loop — exits only on Escape / Ctrl+C.
+		// 3. Load base config once.
+		cfg, err := config.Load()
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "error: %s\n", err)
+			os.Exit(1)
+		}
+
+		// 4. Session loop — exits only on Escape / Ctrl+C.
 		version := cmd.Root().Version
 		for {
 			entry, err := browser.Select(col)
@@ -61,7 +69,9 @@ var browseCmd = &cobra.Command{
 				continue
 			}
 
-			resolved, err := interpolate.ApplyToRequest(entry.Request, environment)
+			merged := config.MergeIntoRequest(cfg, entry.Request)
+
+			resolved, err := interpolate.ApplyToRequest(merged, environment)
 			if err != nil {
 				fmt.Fprintf(os.Stderr, "error: %s\n", err)
 				continue
